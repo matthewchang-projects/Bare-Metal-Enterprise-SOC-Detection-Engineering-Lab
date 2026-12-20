@@ -2,6 +2,8 @@
 
 Security Operations Centers are increasingly limited not by a lack of data, but by an inability to effectively transform high-volume telemetry into reliable detections. This lab investigates detection engineering as a systematic approach to improving signal fidelity by designing and deploying a bare-metal, enterprise inspired SOC lab. The environment replicates real-world infrastructure, including network segmentation, endpoint activity, and adversary simulation, to enable end-to-end validation of detection logic. The primary objective is to bridge the gap between raw log ingestion and actionable security insights through iterative detection development, testing, and tuning. This lab reflects a focus on building reproducible, high-confidence detection pipelines aligned with modern SOC practices.
 
+> **Project status:** Core build complete and validated end to end with a full attack-and-detection chain (Kerberoasting — recon through detection, including the collection gaps found and fixed along the way). The environment is reproducible and documented; this phase of the project is wrapped.
+
 ---
 
 ## Hardware
@@ -83,52 +85,29 @@ Security Operations Centers are increasingly limited not by a lack of data, but 
 
 ## Attack Scenarios
 
-End-to-end attack chains, each documented with the commands run, the telemetry produced, the detection logic, and an honest analysis of what was and wasn't caught. Live writeups:
+End-to-end attack chains documented with the commands run, the telemetry produced, the detection logic, and an honest analysis of what was and wasn't caught.
 
-| Scenario | ATT&CK | Status | Writeup |
-|---|---|---|---|
-| **Kerberoasting** — recon -> weak-FTP foothold -> roast -> offline crack -> 4769 detection | T1558.003 | ✅ **Documented** | [`attacks/kerberoast-chain`](attacks/kerberoast-chain) |
-| Pass-the-Hash | T1550.002 | Planned | — |
-| LSASS Memory Dump | T1003.001 | Planned | — |
-| C2 Beacon Traffic | T1071 | Planned | — |
-| Lateral Movement via RDP | T1021.001 | Planned | — |
+| Scenario | ATT&CK | Writeup |
+|---|---|---|
+| **Kerberoasting** — recon -> weak-FTP foothold -> roast -> offline crack -> 4769 detection | T1558.003 | [`attacks/kerberoast-chain`](attacks/kerberoast-chain) |
 
 > The Kerberoasting writeup also captures three **detection gaps** found while validating it — including a SIEM that was not collecting from the domain controller at all. See [`attacks/kerberoast-chain/detection-gaps.md`](attacks/kerberoast-chain/detection-gaps.md).
 
 ---
 
-## Detection Engineering - In Progress
+## Detection Engineering
 
-Custom SPL detection rules mapped to MITRE ATT&CK, each documented with:
+Custom SPL detection rules mapped to MITRE ATT&CK, each documented with a detection hypothesis, the required telemetry sources, true / false positive analysis, and coverage gaps.
 
-- Detection hypothesis
-- Required telemetry sources
-- True / false positive analysis
-- Coverage gaps and blind spots
+The methodology — run the attack, confirm the telemetry actually lands in the SIEM, tune the search, and document the gaps — is captured in full in the Kerberoasting chain:
 
-**Techniques targeted:**
-
-- ✅ `T1558.003` - Kerberoasting — documented end-to-end in [`attacks/kerberoast-chain`](attacks/kerberoast-chain)
-- `T1550.002` - Pass-the-Hash
-- `T1003.001` - LSASS Memory Dump
-- `T1059.001` - PowerShell Execution
-- `T1071` - C2 Beacon Traffic
-- `T1021.001` - Lateral Movement via RDP
-- `T1078` - Valid Accounts / Credential Abuse
-
-See [`attacks/`](attacks) for documented end-to-end chains with SPL detection logic. `/detection-rules` (full SPL library) and `/mitre-coverage` (ATT&CK coverage matrix with gap analysis) are in progress.
+- `T1558.003` — **Kerberoasting**, detected on Event 4769 with RC4 (`0x17`) encryption, documented end-to-end in [`attacks/kerberoast-chain`](attacks/kerberoast-chain).
 
 ---
 
-## Adversary Simulation - In Progress
+## Adversary Simulation
 
-The attacker network (`vmbr4`) runs controlled attack scenarios using:
-
-- **Kali Linux** - Enumeration, exploitation, credential attacks
-- **C2 Frameworks** - Beacon simulation, implant communication
-- **Atomic Red Team** - Mapped ATT&CK technique execution
-
-All attack traffic routes through OPNsense/Suricata, producing correlated network + endpoint evidence in Splunk. The first fully documented chain is **Kerberoasting** — see [`attacks/kerberoast-chain`](attacks/kerberoast-chain) for the end-to-end attack, telemetry, detection logic, and the collection gaps surfaced while validating it.
+The attacker network (`vmbr4`) runs controlled attack scenarios from **Kali Linux** (enumeration, exploitation, credential attacks) and a **Windows attack host** (Rubeus, C2 tooling). All attack traffic routes through OPNsense/Suricata, producing correlated network + endpoint evidence in Splunk. The documented chain is **Kerberoasting** — see [`attacks/kerberoast-chain`](attacks/kerberoast-chain) for the end-to-end attack, telemetry, detection logic, and the collection gaps surfaced while validating it.
 
 ---
 
