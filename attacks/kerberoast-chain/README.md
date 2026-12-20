@@ -4,7 +4,7 @@ An end-to-end Kerberoasting exercise against this lab: reconnaissance, a weak-se
 
 **MITRE ATT&CK:** T1046 (Network Service Discovery) · T1204 (User Execution, PoC) · **T1558.003 (Kerberoasting)** · T1110.002 (Offline Password Cracking)
 
-> **Scope note (read first):** The initial-access payload is a **labeled placeholder** — no malware (not even EICAR) was created or run; see [`payload-poc.md`](payload-poc.md). Everything in the Kerberoast and detection stages is real and demonstrated. Lab shortcuts are called out where used.
+> **Scope note (read first):** The initial-access payload is a **labeled placeholder** — no malware was created or run; see [`payload-poc.md`](payload-poc.md). Everything in the Kerberoast and detection stages is real and demonstrated. Lab shortcuts are called out where used.
 
 ---
 
